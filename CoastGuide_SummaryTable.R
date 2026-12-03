@@ -1,20 +1,23 @@
 
 library(climr)
 library(ccissr)
+library(data.table)
 
 #historical climate for training points
 pts <- fread("inputs/pts_lmh77.csv")
 
 clim.pts <- downscale(xyz = pts,
-                      which_refmap = "refmap_prism", 
-                      vars=list_vars(set = "Annual")
-                      )
+                      which_refmap = "refmap_climr", 
+                      vars=list_vars(set="Annual")
+                      # vars=list_vars() # all variables if desired
+)
 
 # combine the tables
 clim.pts.ref <- merge(pts, clim.pts, by = "id") # Merge the two datasets by 'id'
 
 # Define the climate variables to calculate summary stats for
-climate_vars <- list_vars(set = "Annual") # Replace with actual climate variable names
+climate_vars <- list_vars(set="Annual") # Replace with actual climate variable names
+# climate_vars <- list_vars() # all variables if desired
 
 # Calculate the mean, sd, min, and max for each climate variable grouped by BGC
 summary_stats <- clim.pts.ref[, lapply(.SD, function(x) {
@@ -40,3 +43,4 @@ setorder(summary_table, BGC)
 
 # View the resulting summary table
 write.csv(summary_table, "outputs/climate_summary_LMH77.csv", row.names = F)
+# write.csv(summary_table, "outputs/climate_summary_LMH77_AllVariables.csv", row.names = F) # all variables if desired
